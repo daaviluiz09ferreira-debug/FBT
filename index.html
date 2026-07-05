@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FBT | Federação Brasileira</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --primary-green: #009c3b;
+            --secondary-green: #007a2e;
+            --primary-yellow: #ffdf00;
+            --primary-blue: #002776;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box; margin: 0; padding: 0;
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body { background-color: var(--bg-color); color: var(--text-dark); }
+
+        .app-container {
+            max-width: 500px; min-height: 100vh; margin: 0 auto;
+            background-color: var(--bg-color);
+            position: relative; padding-bottom: 70px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1); display: flex; flex-direction: column;
+        }
+
+        /* Top Header */
+        .header {
+            background-color: var(--primary-green);
+            color: var(--text-light); padding: 15px;
+            text-align: center; position: sticky; top: 0; z-index: 10;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border-bottom: 4px solid var(--primary-yellow);
+        }
+        h1.app-title { font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+        .subtitle { font-size: 12px; font-weight: bold; color: var(--primary-yellow); }
+
+        /* Screens */
+        .screen { display: none; padding: 20px; flex-grow: 1; }
+        .screen.active { display: block; }
+
+        /* Forms & Inputs */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: var(--primary-blue); }
+        input, select, textarea {
+            width: 100%; padding: 12px;
+            border: 2px solid #ddd; border-radius: 8px;
+            font-size: 15px; transition: border-color 0.2s;
+            background-color: white;
+        }
+        input[type="file"] { padding: 9px; font-size: 13px; color: #555; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-green); outline: none; }
+        
+        button {
+            width: 100%; background-color: var(--primary-blue);
+            color: var(--primary-yellow); border: none; padding: 14px;
+            font-size: 16px; font-weight: bold; border-radius: 8px;
+            cursor: pointer; margin-top: 10px; transition: background 0.2s;
+        }
+        button:hover { background-color: #001a4f; }
+        button:disabled { background-color: #999; cursor: not-allowed; color: #ddd; }
+        button.btn-outline {
+            background-color: transparent; border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+        }
+        button.btn-vote { background-color: var(--primary-green); color: white; padding: 10px; font-size: 14px; margin-top: 5px;}
+
+        /* Cards */
+        .card {
+            background: var(--card-bg); border-radius: 12px;
+            padding: 15px; margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary-green);
+        }
+        .card-title { font-size: 18px; font-weight: bold; color: var(--primary-blue); margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; text-align: center;}
+
+        /* Matches UI */
+        .match-header { text-align: center; font-size: 12px; font-weight: bold; color: #777; margin-bottom: 10px; text-transform: uppercase; }
+        .scoreboard { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .team { display: flex; flex-direction: column; align-items: center; width: 40%; }
+        .team-logo { width: 60px; height: 60px; object-fit: contain; margin-bottom: 5px; }
+        .team-name { font-size: 14px; font-weight: bold; text-align: center; }
+        .score { font-size: 32px; font-weight: 900; color: var(--primary-blue); }
+        .match-details { background: #f9f9f9; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px; }
+        .stream-link { display: block; text-align: center; background: #ff0000; color: white; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-bottom: 15px; }
+
+        /* MOTM Section */
+        .motm-box { border: 2px solid var(--primary-yellow); padding: 10px; border-radius: 8px; background: #fffdf0; }
+        .motm-title { font-weight: bold; color: #b8860b; text-align: center; margin-bottom: 10px; }
+        .motm-option { display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 5px; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 500px; background: #fff;
+            display: flex; border-top: 2px solid #ddd;
+            z-index: 10; padding: 5px 0;
+        }
+        .nav-item {
+            flex: 1; text-align: center; padding: 10px 0;
+            color: #888; font-size: 11px; font-weight: bold; cursor: pointer;
+        }
+        .nav-item.active { color: var(--primary-green); }
+        .nav-item span { display: block; font-size: 22px; margin-bottom: 3px; }
+
+        .alert { padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; text-align: center; display: none; font-weight: bold;}
+        .alert.error { background: #fadbd8; color: #943126; border: 1px solid #f1948a; }
+        .alert.success { background: #d5f5e3; color: #1d8348; border: 1px solid #82e0aa; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div class="header">
+        <h1 class="app-title">FBT Oficial</h1>
+        <div class="subtitle">Federação Brasileira de Futebol</div>
+    </div>
+
+    <div id="alert-box" class="alert"></div>
+
+    <div id="screen-auth" class="screen active">
+        <div class="card" id="form-login">
+            <div class="card-title">Portal do Jogador</div>
+            <div class="form-group">
+                <label>Nick do Roblox</label>
+                <input type="text" id="login-nick" placeholder="Seu nick exato">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="login-pass" placeholder="Sua senha">
+            </div>
+            <button onclick="doLogin()">Entrar</button>
+            <button class="btn-outline" onclick="toggleAuth('register')">Criar Conta na Federação</button>
+        </div>
+
+        <div class="card" id="form-register" style="display: none;">
+            <div class="card-title">Registro na FBT</div>
+            <div class="form-group">
+                <label>Nick do Roblox</label>
+                <input type="text" id="reg-nick" placeholder="Seu nick exato">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="reg-pass" placeholder="Crie uma senha">
+            </div>
+            <button onclick="doRegister()">Registrar e Entrar</button>
+            <button class="btn-outline" onclick="toggleAuth('login')">Já tem conta? Entrar</button>
+        </div>
+    </div>
+
+    <div id="screen-matches" class="screen">
+        <div id="matches-container">
+            </div>
+    </div>
+
+    <div id="screen-links" class="screen">
+        <div class="card">
+            <div class="card-title">Comunicação Oficial</div>
+            <p style="text-align: center; font-size: 14px; margin-bottom: 20px;">Junte-se ao nosso servidor do Discord para não perder nenhuma atualização, convocações e resenha!</p>
+            <a href="#" id="link-discord" target="_blank" style="display: block; text-align: center; background: #5865F2; color: white; padding: 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 18px;">📱 Entrar no Discord FBT</a>
+        </div>
+    </div>
+
+    <div id="screen-admin" class="screen">
+        <div class="card" style="border-top-color: var(--primary-blue);">
+            <div class="card-title" style="color: var(--primary-blue);">Painel da Federação (Admin)</div>
+            
+            <h4 style="margin-top: 15px; color: var(--primary-green);">Configurar Servidor</h4>
+            <input type="text" id="adm-discord" placeholder="Link do Discord (https://...)">
+            <button onclick="saveDiscord()" style="background: var(--primary-green); margin-bottom: 20px;">Salvar Link Discord</button>
+
+            <hr style="border: 0; border-top: 1px solid #ddd; margin: 15px 0;">
+
+            <h4 style="color: var(--primary-green);">Registrar Partida & Votação</h4>
+            
+            <label>Competição</label>
+            <select id="adm-comp" class="form-group">
+                <option value="Brasileirão">Brasileirão</option>
+                <option value="World Cup">World Cup</option>
+                <option value="Amistoso">Amistoso</option>
+            </select>
+
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1; background: #f9f9f9; padding: 10px; border-radius: 8px;">
+                    <label>Time Casa</label>
+                    <input type="text" id="adm-t1-name" placeholder="Nome do Time">
+                    <label style="margin-top:8px; font-size: 11px;">Logo da Galeria:</label>
+                    <input type="file" id="adm-t1-logo" accept="image/*">
+                    <input type="number" id="adm-t1-score" placeholder="Gols" style="margin-top:5px;">
+                </div>
+                <div style="flex:1; background: #f9f9f9; padding: 10px; border-radius: 8px;">
+                    <label>Time Fora</label>
+                    <input type="text" id="adm-t2-name" placeholder="Nome do Time">
+                    <label style="margin-top:8px; font-size: 11px;">Logo da Galeria:</label>
+                    <input type="file" id="adm-t2-logo" accept="image/*">
+                    <input type="number" id="adm-t2-score" placeholder="Gols" style="margin-top:5px;">
+                </div>
+            </div>
+
+            <label style="margin-top:15px;">Link da Transmissão (YouTube/Twitch)</label>
+            <input type="text" id="adm-stream" placeholder="Deixe em branco se não houver">
+
+            <label style="margin-top:15px;">Destaques (Jogadores, Notas e Gols)</label>
+            <textarea id="adm-details" rows="3" placeholder="Ex: Neymar (Gol - 9.5), Vini Jr (Assist - 8.0)"></textarea>
+
+            <label style="margin-top:15px;">Candidatos a Man Of The Match</label>
+            <input type="text" id="adm-motm-1" placeholder="Candidato 1">
+            <input type="text" id="adm-motm-2" placeholder="Candidato 2" style="margin-top:5px;">
+            <input type="text" id="adm-motm-3" placeholder="Candidato 3 (Opcional)" style="margin-top:5px;">
+
+            <button id="btn-publish" onclick="publishMatch()" style="background: var(--primary-blue); margin-top: 20px; color: white;">Publicar Partida na FBT</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav" id="main-nav" style="display: none;">
+        <div class="nav-item active" id="nav-matches" onclick="switchTab('matches')"><span>⚽</span>Jogos & MOTM</div>
+        <div class="nav-item" id="nav-links" onclick="switchTab('links')"><span>🔗</span>Links FBT</div>
+        <div class="nav-item" id="nav-admin" onclick="switchTab('admin')" style="display:none;"><span>⚙️</span>Admin</div>
+    </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<script>
+    // === CONFIGURAÇÃO FIREBASE ===
+    const firebaseConfig = {
+        apiKey: "AIzaSyD8LvBPf8YNbSOkgao7eoJ0UnRnT1yeWMA",
+        authDomain: "cruzeiroapp-7c9c7.firebaseapp.com",
+        databaseURL: "https://cruzeiroapp-7c9c7-default-rtdb.firebaseio.com",
+        projectId: "cruzeiroapp-7c9c7",
+        storageBucket: "cruzeiroapp-7c9c7.firebasestorage.app",
+        messagingSenderId: "932830965096",
+        appId: "1:932830965096:web:0e6ffa68598b5352753add",
+        measurementId: "G-SGZ8L74EZK"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const dbRef = firebase.database().ref('fbtFedDB');
+
+    let db = {
+        users: [],
+        matches: [],
+        discordLink: "https://discord.com"
+    };
+    
+    let currentUser = null;
+    let initialLoadComplete = false;
+
+    // === ADMINS DA FEDERAÇÃO ===
+    const FBT_ADMINS = ['gelado_thedancer', 'ddddddavi123', 'jorgemacfly2021', 'chicletera_madara'];
+
+    // INICIALIZAÇÃO E SINCRONIZAÇÃO EM TEMPO REAL
+    window.onload = () => {
+        dbRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            
+            if (data) {
+                db.users = data.users || [];
+                db.matches = data.matches || [];
+                db.discordLink = data.discordLink || "https://discord.com";
+            }
+
+            if (!initialLoadComplete) {
+                initialLoadComplete = true;
+                const session = sessionStorage.getItem('fbtLoggedUser');
+                if (session) {
+                    currentUser = db.users.find(u => u.nick === session);
+                    if (currentUser) openApp();
+                }
+            } else if (currentUser) {
+                if (document.getElementById('screen-matches').classList.contains('active')) renderMatches();
+                if (document.getElementById('screen-links').classList.contains('active')) renderLinks();
+            }
+        });
+    }
+
+    function saveDB() {
+        dbRef.set(db);
+    }
+
+    function showAlert(msg, type) {
+        const box = document.getElementById('alert-box');
+        box.className = `alert ${type}`;
+        box.innerText = msg;
+        box.style.display = 'block';
+        setTimeout(() => box.style.display = 'none', 3000);
+    }
+
+    // === AUTENTICAÇÃO ===
+    function toggleAuth(type) {
+        document.getElementById('form-login').style.display = type === 'login' ? 'block' : 'none';
+        document.getElementById('form-register').style.display = type === 'register' ? 'block' : 'none';
+    }
+
+    function doRegister() {
+        const nick = document.getElementById('reg-nick').value.trim();
+        const pass = document.getElementById('reg-pass').value;
+
+        if (!nick || !pass) return showAlert("Preencha todos os campos!", "error");
+        if (db.users.find(u => u.nick.toLowerCase() === nick.toLowerCase())) return showAlert("Nick já registrado!", "error");
+
+        const role = FBT_ADMINS.includes(nick.toLowerCase()) ? 'admin' : 'player';
+
+        const newUser = { nick, pass, role };
+        db.users.push(newUser);
+        saveDB();
+        
+        currentUser = newUser;
+        sessionStorage.setItem('fbtLoggedUser', nick);
+        showAlert("Conta FBT criada!", "success");
+        openApp();
+    }
+
+    function doLogin() {
+        const nick = document.getElementById('login-nick').value.trim();
+        const pass = document.getElementById('login-pass').value;
+        
+        const user = db.users.find(u => u.nick.toLowerCase() === nick.toLowerCase() && u.pass === pass);
+        if (!user) return showAlert("Nick ou Senha incorretos!", "error");
+
+        if (FBT_ADMINS.includes(user.nick.toLowerCase()) && user.role !== 'admin') {
+            user.role = 'admin';
+            saveDB();
+        }
+
+        currentUser = user;
+        sessionStorage.setItem('fbtLoggedUser', user.nick);
+        openApp();
+    }
+
+    // === NAVEGAÇÃO ===
+    function openApp() {
+        document.getElementById('screen-auth').classList.remove('active');
+        document.getElementById('main-nav').style.display = 'flex';
+        
+        if (currentUser.role === 'admin') {
+            document.getElementById('nav-admin').style.display = 'block';
+            document.getElementById('adm-discord').value = db.discordLink;
+        }
+
+        switchTab('matches');
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        
+        document.getElementById(`screen-${tabId}`).classList.add('active');
+        document.getElementById(`nav-${tabId}`).classList.add('active');
+
+        if (tabId === 'matches') renderMatches();
+        if (tabId === 'links') renderLinks();
+    }
+
+    // === RENDERIZAÇÃO DE JOGOS E VOTAÇÃO ===
+    function renderMatches() {
+        const container = document.getElementById('matches-container');
+        if (db.matches.length === 0) {
+            container.innerHTML = "<div class='card'><div class='card-title'>Nenhuma partida registrada ainda.</div></div>";
+            return;
+        }
+
+        container.innerHTML = db.matches.slice().reverse().map((m, index) => {
+            const realIndex = db.matches.length - 1 - index; 
+            
+            let votesCount = {};
+            m.nominees.forEach(n => votesCount[n] = 0);
+            if (m.votes) {
+                Object.values(m.votes).forEach(vote => {
+                    if (votesCount[vote] !== undefined) votesCount[vote]++;
+                });
+            }
+            const totalVotes = m.votes ? Object.keys(m.votes).length : 0;
+            const userVoted = m.votes && m.votes[currentUser.nick];
+
+            let motmHtml = '';
+            if (m.nominees.length > 0) {
+                motmHtml = `<div class="motm-box">
+                                <div class="motm-title">🏆 Vote no Man Of The Match</div>`;
+                
+                m.nominees.forEach(nominee => {
+                    const pct = totalVotes === 0 ? 0 : Math.round((votesCount[nominee] / totalVotes) * 100);
+                    motmHtml += `
+                        <div class="motm-option">
+                            <span style="font-weight:bold;">${nominee}</span>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <span style="font-size:12px; color:#555;">${pct}% (${votesCount[nominee]} votos)</span>
+                                ${!userVoted ? `<button class="btn-vote" onclick="voteMotm(${realIndex}, '${nominee}')">Votar</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                if (userVoted) {
+                    motmHtml += `<div style="text-align:center; font-size:12px; color:var(--primary-green); margin-top:10px;">Você votou em: <b>${userVoted}</b></div>`;
+                }
+                motmHtml += `</div>`;
+            }
+
+            return `
+                <div class="card">
+                    <div class="match-header">🏆 ${m.comp}</div>
+                    
+                    <div class="scoreboard">
+                        <div class="team">
+                            ${m.t1Logo ? `<img src="${m.t1Logo}" class="team-logo">` : '<div style="font-size:30px">🛡️</div>'}
+                            <span class="team-name">${m.t1Name}</span>
+                        </div>
+                        <div class="score">${m.t1Score} - ${m.t2Score}</div>
+                        <div class="team">
+                            ${m.t2Logo ? `<img src="${m.t2Logo}" class="team-logo">` : '<div style="font-size:30px">🛡️</div>'}
+                            <span class="team-name">${m.t2Name}</span>
+                        </div>
+                    </div>
+
+                    ${m.stream ? `<a href="${m.stream}" target="_blank" class="stream-link">🔴 Assistir Transmissão Oficial</a>` : ''}
+
+                    <div class="match-details">
+                        <b>Destaques e Notas:</b><br>
+                        ${m.details ? m.details.replace(/\n/g, '<br>') : 'Nenhum destaque inserido.'}
+                    </div>
+
+                    ${motmHtml}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderLinks() {
+        document.getElementById('link-discord').href = db.discordLink;
+    }
+
+    function voteMotm(matchIndex, nominee) {
+        if (!db.matches[matchIndex].votes) {
+            db.matches[matchIndex].votes = {};
+        }
+        
+        db.matches[matchIndex].votes[currentUser.nick] = nominee;
+        saveDB();
+        showAlert("Voto computado com sucesso!", "success");
+    }
+
+    // === FUNÇÕES DE ADMIN ===
+    function saveDiscord() {
+        const link = document.getElementById('adm-discord').value.trim();
+        if (link) {
+            db.discordLink = link;
+            saveDB();
+            showAlert("Link do Discord atualizado!", "success");
+        }
+    }
+
+    // Função auxiliar para processar e comprimir a imagem antes de salvar
+    function processImage(file) {
+        return new Promise((resolve) => {
+            if (!file) {
+                resolve("");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 150; // Tamanho máximo da logo em pixels
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_SIZE) {
+                            height *= MAX_SIZE / width;
+                            width = MAX_SIZE;
+                        }
+                    } else {
+                        if (height > MAX_SIZE) {
+                            width *= MAX_SIZE / height;
+                            height = MAX_SIZE;
+                        }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    // Converte para Base64 comprimida
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Publicar partida agora é uma função assíncrona para esperar o processamento da imagem
+    async function publishMatch() {
+        const btn = document.getElementById('btn-publish');
+        
+        const comp = document.getElementById('adm-comp').value;
+        const t1Name = document.getElementById('adm-t1-name').value.trim();
+        const t1Score = document.getElementById('adm-t1-score').value;
+        const t2Name = document.getElementById('adm-t2-name').value.trim();
+        const t2Score = document.getElementById('adm-t2-score').value;
+        const stream = document.getElementById('adm-stream').value.trim();
+        const details = document.getElementById('adm-details').value.trim();
+
+        const t1FileInput = document.getElementById('adm-t1-logo').files[0];
+        const t2FileInput = document.getElementById('adm-t2-logo').files[0];
+
+        const c1 = document.getElementById('adm-motm-1').value.trim();
+        const c2 = document.getElementById('adm-motm-2').value.trim();
+        const c3 = document.getElementById('adm-motm-3').value.trim();
+        
+        if (!t1Name || !t2Name || t1Score === '' || t2Score === '') {
+            return showAlert("Preencha os nomes dos times e os gols!", "error");
+        }
+
+        btn.innerText = "Processando Imagens e Salvando...";
+        btn.disabled = true;
+
+        // Processa as imagens da galeria
+        const t1LogoBase64 = await processImage(t1FileInput);
+        const t2LogoBase64 = await processImage(t2FileInput);
+
+        let nominees = [];
+        if (c1) nominees.push(c1);
+        if (c2) nominees.push(c2);
+        if (c3) nominees.push(c3);
+
+        const newMatch = {
+            comp, 
+            t1Name, t1Logo: t1LogoBase64, t1Score, 
+            t2Name, t2Logo: t2LogoBase64, t2Score, 
+            stream, details, nominees, votes: {}
+        };
+
+        db.matches.push(newMatch);
+        saveDB();
+
+        // Limpar Formulário
+        document.getElementById('adm-t1-name').value = '';
+        document.getElementById('adm-t1-logo').value = '';
+        document.getElementById('adm-t1-score').value = '';
+        document.getElementById('adm-t2-name').value = '';
+        document.getElementById('adm-t2-logo').value = '';
+        document.getElementById('adm-t2-score').value = '';
+        document.getElementById('adm-stream').value = '';
+        document.getElementById('adm-details').value = '';
+        document.getElementById('adm-motm-1').value = '';
+        document.getElementById('adm-motm-2').value = '';
+        document.getElementById('adm-motm-3').value = '';
+
+        btn.innerText = "Publicar Partida na FBT";
+        btn.disabled = false;
+
+        showAlert("Partida e Votação publicadas!", "success");
+    }
+</script>
+</body>
+</html>
